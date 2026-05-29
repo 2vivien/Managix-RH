@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
+import { MdAdminPanelSettings, MdEmail, MdVpnKey, MdArrowBack } from 'react-icons/md';
 
 export default function LoginAdmin() {
     const { loginAdmin }       = useAuth();
@@ -12,29 +13,21 @@ export default function LoginAdmin() {
     const [otp, setOtp]        = useState('');
     const [loading, setLoading] = useState(false);
 
-    // ── Étape 1 : demander l'OTP ──────────────────────────────
     const handleRequestOTP = async (e) => {
         e.preventDefault();
-        console.log('API URL:', api.defaults.baseURL); // ← ajoute cette ligne
-        console.log('Email:', email);
         if (!email) return toast.error('Email requis.');
         setLoading(true);
         try {
             await api.post('/auth/admin/request-otp', { email });
-            toast.success('Code OTP envoyé à votre adresse email.');
+            toast.success('Code OTP envoyé à votre adresse e-mail.');
             setStep(2);
         } catch (err) {
-            console.error('ERREUR COMPLÈTE:', err);
-            console.error('Status:', err.response?.status);
-            console.error('Data:', err.response?.data);
-            console.error('Message:', err.message);
             toast.error(err.response?.data?.message || 'Erreur lors de l\'envoi.');
         } finally {
              setLoading(false);
         }
     };
 
-    // ── Étape 2 : vérifier l'OTP ──────────────────────────────
     const handleVerifyOTP = async (e) => {
         e.preventDefault();
         if (!otp) return toast.error('Code OTP requis.');
@@ -52,47 +45,56 @@ export default function LoginAdmin() {
     };
 
     return (
-        <div className="w-full max-w-md">
-            <div className="bg-slate-800/60 border border-slate-700 rounded-2xl p-8">
+        <div className="w-full max-w-md relative">
+            {/* Glow decorative behind */}
+            <div className="absolute -inset-1 bg-gradient-to-r from-blue-500 to-sky-500 rounded-2xl blur opacity-25 group-hover:opacity-100 transition duration-1000 group-hover:duration-200" />
+            
+            <div className="relative bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-8 shadow-2xl">
 
                 {/* Header */}
                 <div className="text-center mb-8">
-                    <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center
-                                    justify-center text-xl font-bold mx-auto mb-4">
-                        M
+                    <div className="w-14 h-14 bg-gradient-to-tr from-blue-600 to-sky-600 rounded-2xl flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4 shadow-lg shadow-blue-500/20">
+                        <MdAdminPanelSettings size={28} />
                     </div>
-                    <h1 className="text-2xl font-bold">Espace Administrateur</h1>
-                    <p className="text-slate-400 text-sm mt-1">
+                    <h1 className="text-2xl font-bold bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
+                        Espace Administrateur
+                    </h1>
+                    <p className="text-slate-400 text-sm mt-1.5 leading-relaxed">
                         {step === 1
-                            ? 'Entrez votre email pour recevoir un code OTP'
-                            : `Code envoyé à ${email}`
+                            ? 'Entrez votre e-mail pour recevoir un code OTP'
+                            : `Code de validation envoyé à ${email}`
                         }
                     </p>
                 </div>
 
                 {/* Étape 1 — Email */}
                 {step === 1 && (
-                    <form onSubmit={handleRequestOTP} className="flex flex-col gap-4">
+                    <form onSubmit={handleRequestOTP} className="flex flex-col gap-5">
                         <div>
-                            <label className="block text-sm text-slate-400 mb-1.5">
-                                Adresse email
+                            <label className="block text-sm text-slate-400 mb-2 font-medium">
+                                Adresse e-mail
                             </label>
-                            <input
-                                type="email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                placeholder="admin@entreprise.com"
-                                className="w-full bg-slate-900 border border-slate-600 rounded-lg
-                                           px-4 py-2.5 text-white placeholder-slate-500
-                                           focus:outline-none focus:border-blue-500 transition"
-                                required
-                            />
+                            <div className="relative">
+                                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500">
+                                    <MdEmail size={20} />
+                                </span>
+                                <input
+                                    type="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    placeholder="admin@entreprise.com"
+                                    className="w-full bg-slate-950/60 border border-slate-700/60 rounded-xl
+                                               pl-11 pr-4 py-3 text-white placeholder-slate-500
+                                               focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition"
+                                    required
+                                />
+                            </div>
                         </div>
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full py-2.5 bg-blue-600 hover:bg-blue-700
-                                       disabled:opacity-50 rounded-lg font-medium transition"
+                            className="w-full py-3 bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-500 hover:to-sky-500
+                                       disabled:opacity-50 rounded-xl font-semibold text-white transition duration-200 cursor-pointer shadow-lg shadow-blue-600/10"
                         >
                             {loading ? 'Envoi en cours...' : 'Recevoir le code OTP'}
                         </button>
@@ -101,46 +103,52 @@ export default function LoginAdmin() {
 
                 {/* Étape 2 — OTP */}
                 {step === 2 && (
-                    <form onSubmit={handleVerifyOTP} className="flex flex-col gap-4">
+                    <form onSubmit={handleVerifyOTP} className="flex flex-col gap-5">
                         <div>
-                            <label className="block text-sm text-slate-400 mb-1.5">
+                            <label className="block text-sm text-slate-400 mb-2 font-medium">
                                 Code OTP (6 chiffres)
                             </label>
-                            <input
-                                type="text"
-                                value={otp}
-                                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                                placeholder="123456"
-                                className="w-full bg-slate-900 border border-slate-600 rounded-lg
-                                           px-4 py-2.5 text-white placeholder-slate-500 text-center
-                                           text-2xl tracking-[0.5em] focus:outline-none
-                                           focus:border-blue-500 transition"
-                                maxLength={6}
-                                required
-                            />
+                            <div className="relative">
+                                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500">
+                                    <MdVpnKey size={20} />
+                                </span>
+                                <input
+                                    type="text"
+                                    value={otp}
+                                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                                    placeholder="123456"
+                                    className="w-full bg-slate-950/60 border border-slate-700/60 rounded-xl
+                                               pl-11 pr-4 py-3 text-white placeholder-slate-500 text-center
+                                               text-2xl tracking-[0.4em] font-mono focus:outline-none
+                                               focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition"
+                                    maxLength={6}
+                                    required
+                                    autoFocus
+                                />
+                            </div>
                         </div>
                         <button
                             type="submit"
                             disabled={loading || otp.length !== 6}
-                            className="w-full py-2.5 bg-blue-600 hover:bg-blue-700
-                                       disabled:opacity-50 rounded-lg font-medium transition"
+                            className="w-full py-3 bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-500 hover:to-sky-500
+                                       disabled:opacity-50 rounded-xl font-semibold text-white transition duration-200 cursor-pointer shadow-lg shadow-blue-600/10"
                         >
                             {loading ? 'Vérification...' : 'Se connecter'}
                         </button>
                         <button
                             type="button"
                             onClick={() => { setStep(1); setOtp(''); }}
-                            className="text-slate-400 hover:text-white text-sm transition text-center"
+                            className="text-slate-400 hover:text-white text-xs transition duration-200 text-center flex items-center justify-center gap-1.5 mt-1 cursor-pointer"
                         >
-                            ← Changer l'email
+                            <MdArrowBack size={14} /> Retour à la saisie de l'email
                         </button>
                     </form>
                 )}
 
-                <p className="mt-6 text-center text-slate-500 text-sm">
-                    Employé ?{' '}
-                    <Link to="/login" className="text-blue-400 hover:underline">
-                        Connexion employé
+                <p className="mt-8 text-center text-slate-500 text-sm border-t border-slate-800/80 pt-6">
+                    Vous êtes employé ?{' '}
+                    <Link to="/login" className="text-blue-400 hover:text-blue-300 hover:underline transition">
+                        Connexion employé →
                     </Link>
                 </p>
             </div>
